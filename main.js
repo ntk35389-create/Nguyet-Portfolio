@@ -103,7 +103,7 @@ $('#timeline').innerHTML = TIMELINE.map(t => `<li><time>${esc(t.when)}</time><b>
     const f = p.fg, s = '#2b2350';
     const shapes = {
       circle:`<circle cx="320" cy="60" r="70" fill="${f}" stroke="${s}" stroke-width="4"/><circle cx="60" cy="250" r="44" fill="#fff" stroke="${s}" stroke-width="4"/>`,
-      star:`<path d="M320 8l22 48 52 6-38 36 10 52-46-26-46 26 10-52-38-36 52-6z" fill="${f}" stroke="${s}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="240" r="30" fill="#fff" stroke="${s}" stroke-width="4"/>`,
+      star:`<g transform="translate(128 -2) scale(.6)"><path d="M320 8l22 48 52 6-38 36 10 52-46-26-46 26 10-52-38-36 52-6z" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round"/></g><circle cx="50" cy="240" r="30" fill="#fff" stroke="${s}" stroke-width="4"/>`,
       cone:`<path d="M300 110l50-100 50 100z" fill="#ffd8a0" stroke="${s}" stroke-width="4" stroke-linejoin="round"/><circle cx="350" cy="52" r="48" fill="${f}" stroke="${s}" stroke-width="4"/><circle cx="48" cy="240" r="34" fill="#fff" stroke="${s}" stroke-width="4"/>`,
       cup:`<rect x="290" y="30" width="90" height="80" rx="14" fill="${f}" stroke="${s}" stroke-width="4"/><path d="M380 50h24a22 22 0 0 1 0 44h-24" fill="none" stroke="${s}" stroke-width="4"/><circle cx="50" cy="244" r="34" fill="#fff" stroke="${s}" stroke-width="4"/>`,
       bars:`<g stroke="${s}" stroke-width="4"><rect x="270" y="70" width="34" height="50" fill="#fff"/><rect x="314" y="40" width="34" height="80" fill="${f}"/><rect x="358" y="14" width="34" height="106" fill="#fff"/></g><circle cx="50" cy="244" r="34" fill="#fff" stroke="${s}" stroke-width="4"/>`,
@@ -113,15 +113,17 @@ $('#timeline').innerHTML = TIMELINE.map(t => `<li><time>${esc(t.when)}</time><b>
   };
   $('#works').innerHTML = PROJECTS.map((p,i)=>`
     <article class="work reveal">
-      <svg class="star-st" viewBox="0 0 100 100" fill="${['#ff7ab8','#ffd35c','#8ec5ff'][i%3]}" aria-hidden="true"><use href="#star"/></svg>
-      <div class="cover">${art(p)}<span class="no">0${i+1}</span><p class="big">${esc(p.big)}<small>${esc(p.unit)}</small></p></div>
+      <div class="cover-box">
+        <svg class="star-st" viewBox="0 0 120 120" aria-hidden="true"><use href="#gstar"/></svg>
+        <div class="cover">${art(p)}<p class="big">${esc(p.big)}<small>${esc(p.unit)}</small></p></div>
+      </div>
       <div class="info">
-        <p class="meta">${esc(p.type)}</p>
-        <h3>${esc(p.name)}</h3>
-        <p class="kicker">${esc(p.title)}</p>
+        <span class="tagp">${esc(p.type)}</span>
+        <h3>${esc(p.name)} — ${esc(p.title)}</h3>
         <p class="d">${esc(p.desc)}</p>
         <p class="role">Vai trò: ${esc(p.role)}</p>
-        <p class="res">✦ Kết quả: <b>${esc(p.result)}</b></p>
+        <p class="res">✦ ${esc(p.result)}</p>
+        <a class="more" href="#contact">Trao đổi cơ hội hợp tác →</a>
       </div>
     </article>`).join('');
   observe($('#works'));
