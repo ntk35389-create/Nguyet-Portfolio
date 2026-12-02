@@ -460,3 +460,39 @@ body.ready .hero-copy>*:nth-child(1){transition-delay:.35s}body.ready .hero-copy
   .metrics,.metrics:has(.metric:nth-child(5)){grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
   .metric b,.metrics:has(.metric:nth-child(5)) .metric b{font-size:clamp(24px,2.5vw,38px)}
 }
+
+
+/* ===== bespoke mockup compositions: every mockup is shown whole, never cropped ===== */
+.mk{position:relative;margin:0;border-radius:24px;overflow:hidden;background:#1e1e1e;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 28px 44px -26px color-mix(in srgb,var(--ac) 70%,#000);transition:transform .6s var(--spring),box-shadow .4s;will-change:transform}
+.mk.light{background:#fcfcfc;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 26px 40px -28px color-mix(in srgb,var(--ac) 70%,#000)}
+.mk img{display:block;width:100%;height:auto;transition:transform .9s var(--ease)}
+.mk:not(.light)::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(110% 70% at 50% 112%,color-mix(in srgb,var(--ac) 42%,transparent),transparent 62%)}
+.mk:hover{transform:translateY(-6px)}
+.mk:hover img{transform:scale(1.035)}
+.panel.enter .mk{animation:mkIn .9s var(--spring) both;animation-delay:calc(var(--k,0) * 90ms + 120ms)}
+@keyframes mkIn{from{opacity:0;transform:translateY(34px) scale(.94)}}
+.panel-stage{display:grid;gap:14px;align-content:center;align-self:center}
+.mrow{display:grid;grid-template-columns:var(--cols);gap:14px;align-items:start}
+/* TVF: laptop hero, then two pairs */
+.stage-pg,.stage-cr,.stage-kc,.stage-nd,.stage-tvf{min-width:0}
+/* Cream Tower: text on top, a wide strip of mockups below */
+.panel[data-case="ct"]{grid-template-columns:1fr;grid-template-areas:"info" "stage"}
+.panel[data-case="ct"] .panel-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,44px);align-items:start}
+.panel[data-case="ct"] .ph{grid-column:1/-1}
+.stage-ct{grid-area:stage;grid-template-columns:var(--cols);align-items:center}
+/* Katak, Paradox, Consumer Research, Nut Design variants */
+.panel[data-case="pg"]{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"info stage" "results stage"}
+.panel[data-case="kc"]{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr)}
+.panel[data-case="cr"]{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"info stage"}
+.panel[data-case="nd"]{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"stage stage" "info results"}
+@media (max-width:1020px){
+  .panel[data-case]{grid-template-columns:1fr;grid-template-areas:"info" "stage" "results"}
+  .panel[data-case="ct"]{grid-template-areas:"info" "stage"}
+  .panel[data-case="ct"] .panel-info{grid-template-columns:1fr}
+  .stage-ct{grid-template-columns:var(--cols)}
+}
+@media (max-width:560px){
+  .stage-ct{grid-template-columns:1fr 1fr}
+  .stage-ct .mk:first-child{grid-row:span 2}
+  .mk{border-radius:18px}
+}
