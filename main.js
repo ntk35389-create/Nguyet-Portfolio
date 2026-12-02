@@ -108,6 +108,20 @@
   }
   const runCounts = (scope) => $$('.metric b', scope).forEach(countUp);
 
+  /* ---------- about: experience / education / certification switch ---------- */
+  (() => {
+    const seg = $('#seg'); if (!seg) return;
+    const btns = $$('button', seg), panes = $$('.seg-panel'), ind = $('#segInd');
+    const place = () => { const b = btns.find((x) => x.getAttribute('aria-selected') === 'true'); ind.style.left = b.offsetLeft + 'px'; ind.style.width = b.offsetWidth + 'px'; };
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      btns.forEach((x, k) => x.setAttribute('aria-selected', k === i));
+      panes.forEach((q, k) => { q.hidden = k !== i; q.classList.toggle('on', k === i); });
+      place();
+    }));
+    place(); addEventListener('load', place); addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+  })();
+
   /* ---------- reveal on scroll ---------- */
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
@@ -159,7 +173,7 @@
   toTop?.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
   /* ---------- project tabs + gallery ---------- */
-  const tabs = $$('[role="tab"]');
+  const tabs = $$('#tabs [role="tab"]');
   const panels = $$('.panel');
   const tabInd = $('#tabInd');
   const pgCount = $('#pgCount');

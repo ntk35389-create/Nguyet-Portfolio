@@ -119,14 +119,13 @@
       <span class="eyebrow">About me</span>
       <h2 class="script-title">Meet the <span class="red-first">M</span>arketer</h2>
     </div>
-    <div class="bento">
-
-      <article class="bcard bio s7 reveal" data-tilt="3">
+    <div class="about-top">
+      <article class="bio reveal">
         <h3 class="ctitle"><svg><use href="#spark"/></svg>Hello</h3>
         <p>Hello! I am a graduate with a degree in <mark>Digital Marketing</mark> from FPT University, with a strong passion for Marketing and always eager to learn. I aim to participate in projects that apply the knowledge I have gained to real-world scenarios, creating optimal value for customers and businesses. My goal is to hone my strategic thinking and campaign measurement skills to become a Digital Marketing specialist.</p>
       </article>
 
-      <article class="bcard contact s5 reveal" style="--d:.08s">
+      <article class="bcard contact reveal" style="--d:.08s">
         <h3 class="ctitle light"><svg><use href="#spark"/></svg>Contact</h3>
         <ul>
           <li><svg class="star"><use href="#spark"/></svg><a href="https://www.behance.net/minannguyn" target="_blank" rel="noopener">behance.net/minannguyn</a></li>
@@ -134,44 +133,35 @@
           <li><svg class="star"><use href="#spark"/></svg><a href="tel:+84375932113">+84 375 932 113</a><button class="copy" data-copy="+84 375 932 113" aria-label="Copy phone number"><svg><use href="#i-copy"/></svg></button></li>
         </ul>
       </article>
+    </div>
 
-      <article class="bcard exp s8 reveal">
-        <h3 class="ctitle"><svg><use href="#spark"/></svg>Experience</h3>
-        <ol class="exp-grid">
-          <li class="entry"><span class="date">7/2025 - 6/2026</span><h4>Marketing at Nut Design</h4><p>Support the implementation, monitoring, and optimization of Facebook Ads, contributing to improved communication effectiveness and lead generation.</p></li>
-          <li class="entry"><span class="date">9/2023 - 1/2024</span><h4>Marketing &amp; Sales Intern at A-Blue Company</h4><p>Design product images and advertising banners<br>Creating advertising content and managing Fanpage</p></li>
-          <li class="entry"><span class="date">6/2021 - 6/2023</span><h4>Marketing &amp; Sales at Yakult Vietnam Company</h4><p>Participate in media support<br>Participate in filming, supporting the production of visual content and short videos for media campaigns</p></li>
-          <li class="entry"><span class="date">6/2021 - 6/2023</span><h4>Marketing &amp; Sales at Yakult Vietnam Company</h4><p>Participate in media support<br>Participate in filming, supporting the production of visual content and short videos for media campaigns</p></li>
-        </ol>
-      </article>
-
-      <div class="s4 col">
-        <article class="bcard edu reveal" style="--d:.06s">
-          <h3 class="ctitle"><svg><use href="#spark"/></svg>Education</h3>
-          <div class="entry"><span class="date">2020 - 2024</span><h4>FPT University - Vietnam</h4><p>Bachelor of Digital Marketing<br>GPA: 8.2/10</p></div>
-        </article>
-        <article class="bcard soft reveal" style="--d:.12s">
-          <h3 class="ctitle"><svg><use href="#spark"/></svg>Software skills</h3>
-          <ul class="tools">
-            <li><button class="tool-btn" data-label="ChatGPT" data-magnetic aria-label="ChatGPT"><img src="assets/tool-chatgpt.webp" alt="" width="94" height="94" loading="lazy"></button></li>
-            <li><button class="tool-btn" data-label="Claude" data-magnetic aria-label="Claude"><img src="assets/tool-claude.webp" alt="" width="94" height="94" loading="lazy"></button></li>
-            <li><button class="tool-btn" data-label="Adobe" data-magnetic aria-label="Adobe"><img src="assets/tool-adobe.webp" alt="" width="94" height="94" loading="lazy"></button></li>
-            <li><button class="tool-btn" data-label="Canva" data-magnetic aria-label="Canva"><img src="assets/tool-canva.webp" alt="" width="94" height="94" loading="lazy"></button></li>
-          </ul>
-        </article>
+    <article class="bcard journey reveal">
+      <div class="seg" role="tablist" aria-label="Experience, education and certification" id="seg">
+        <button role="tab" aria-selected="true" data-seg="0">Experience</button>
+        <button role="tab" aria-selected="false" data-seg="1">Education</button>
+        <button role="tab" aria-selected="false" data-seg="2">Certification</button>
+        <i class="seg-ind" id="segInd"></i>
       </div>
+      <div class="seg-panels">
+        <ol class="timeline seg-panel on" data-panel="0">
+          <li><span class="date">7/2025 - 6/2026</span><div><h4>Marketing at Nut Design</h4><p>Support the implementation, monitoring, and optimization of Facebook Ads, contributing to improved communication effectiveness and lead generation.</p></div></li>
+          <li><span class="date">9/2023 - 1/2024</span><div><h4>Marketing &amp; Sales Intern at A-Blue Company</h4><p>Design product images and advertising banners<br>Creating advertising content and managing Fanpage</p></div></li>
+          <li><span class="date">6/2021 - 6/2023</span><div><h4>Marketing &amp; Sales at Yakult Vietnam Company</h4><p>Participate in media support<br>Participate in filming, supporting the production of visual content and short videos for media campaigns</p></div></li>
+        </ol>
+        <ol class="timeline seg-panel" data-panel="1" hidden>
+          <li><span class="date">2020 - 2024</span><div><h4>FPT University - Vietnam</h4><p>Bachelor of Digital Marketing<br>GPA: 8.2/10</p></div></li>
+        </ol>
+        <ol class="timeline seg-panel" data-panel="2" hidden>
+          <li><span class="date">05/2024</span><div><h4>Project Management Principles and Practices</h4><p>University of California, Irvine</p></div></li>
+          <li><span class="date">02/2024</span><div><h4>Creative Writing</h4><p>Wesleyan University</p></div></li>
+          <li><span class="date">05/2023</span><div><h4>Social Media Marketing</h4><p>Northwestern University</p></div></li>
+          <li><span class="date">06/2022</span><div><h4>Human Resource Management and Leadership</h4><p>Macquarie University</p></div></li>
+        </ol>
+      </div>
+    </article>
 
-      <article class="bcard cert s7 reveal">
-        <h3 class="ctitle"><svg><use href="#spark"/></svg>Certification</h3>
-        <ul class="cert-grid">
-          <li class="entry"><span class="date">05/2024</span><h4>Project Management Principles and Practices</h4><p>University of California, Irvine</p></li>
-          <li class="entry"><span class="date">02/2024</span><h4>Creative Writing</h4><p>Wesleyan University</p></li>
-          <li class="entry"><span class="date">05/2023</span><h4>Social Media Marketing</h4><p>Northwestern University</p></li>
-          <li class="entry"><span class="date">06/2022</span><h4>Human Resource Management and Leadership</h4><p>Macquarie University</p></li>
-        </ul>
-      </article>
-
-      <article class="bcard skills s5 reveal" style="--d:.08s">
+    <div class="about-bot">
+      <article class="bcard skills reveal">
         <h3 class="ctitle"><svg><use href="#spark"/></svg>Personal skills</h3>
         <ul class="skill-pills">
           <li><span>Campaign planning and implementation</span></li>
@@ -182,6 +172,15 @@
           <li><span>Receptiveness to feedback</span></li>
           <li><span>Team work</span></li>
           <li><span>Content marketing</span></li>
+        </ul>
+      </article>
+      <article class="bcard soft reveal" style="--d:.08s">
+        <h3 class="ctitle"><svg><use href="#spark"/></svg>Software skills</h3>
+        <ul class="tools">
+          <li><button class="tool-btn" data-label="ChatGPT" data-magnetic aria-label="ChatGPT"><img src="assets/tool-chatgpt.webp" alt="" width="94" height="94" loading="lazy"></button></li>
+          <li><button class="tool-btn" data-label="Claude" data-magnetic aria-label="Claude"><img src="assets/tool-claude.webp" alt="" width="94" height="94" loading="lazy"></button></li>
+          <li><button class="tool-btn" data-label="Adobe" data-magnetic aria-label="Adobe"><img src="assets/tool-adobe.webp" alt="" width="94" height="94" loading="lazy"></button></li>
+          <li><button class="tool-btn" data-label="Canva" data-magnetic aria-label="Canva"><img src="assets/tool-canva.webp" alt="" width="94" height="94" loading="lazy"></button></li>
         </ul>
       </article>
     </div>
