@@ -11,7 +11,7 @@
 
   document.body.classList.add('is-loading');
 
-  /* ---------- split text helpers ---------- */
+  /* ---------- split script titles into letters ---------- */
   function splitScript(el) {
     let i = 0;
     const walk = (node) => {
@@ -41,29 +41,18 @@
     };
     walk(el);
   }
-  $$('.script-title').forEach(splitScript);
-
-  function fillHero(el, text, start) {
-    [...text].forEach((c, k) => {
-      const s = document.createElement('span');
-      s.className = 'ch';
-      s.textContent = c;
-      s.style.setProperty('--i', start + k);
-      el.append(s);
+  $$('.script-title').forEach((el) => {
+    splitScript(el);
+    // keep the styled first letter glued to the rest of its word (no mid-word wrap)
+    $$('.red-first', el).forEach((rf) => {
+      const b = rf.nextSibling;
+      if (b && b.nodeType === 1 && b.style.display === 'inline-block') b.prepend(rf);
     });
-  }
-  fillHero($('.hw1'), 'port', 0);
-  fillHero($('.hw2'), 'folio', 4);
-  // jelly on hover / tap
-  $$('.hw .ch').forEach((ch) => {
-    const go = () => {
-      if (ch.classList.contains('jelly')) return;
-      ch.classList.add('jelly');
-      ch.addEventListener('animationend', () => ch.classList.remove('jelly'), { once: true });
-    };
-    ch.addEventListener('pointerenter', go);
-    ch.addEventListener('pointerdown', go);
   });
+
+  /* ribbon: duplicate the track content for a seamless loop */
+  const track = $('.ribbon-track');
+  if (track) track.innerHTML += track.innerHTML;
 
   /* ---------- loader ---------- */
   const loader = $('#loader');
@@ -74,12 +63,12 @@
     if (loaded) return;
     loaded = true;
     bar.style.transform = 'scaleX(1)';
-    const wait = Math.max(0, 1100 - (performance.now() - started));
+    const wait = Math.max(0, 1000 - (performance.now() - started));
     setTimeout(() => {
       loader.classList.add('done');
       document.body.classList.remove('is-loading');
       document.body.classList.add('ready');
-      if (window.scrollY < 10) requestAnimationFrame(onScroll);
+      requestAnimationFrame(onScroll);
       setTimeout(() => loader.remove(), 1600);
     }, wait + 250);
   }
@@ -89,24 +78,14 @@
   else addEventListener('load', finishLoad);
   setTimeout(finishLoad, 4500);
 
-  /* ---------- reveal on scroll ---------- */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in');
-      if (e.target.matches('.metric')) countUp($('b', e.target));
-      io.unobserve(e.target);
-    });
-  }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
-  $$('.reveal, .script-title, .rule, .metric').forEach((el) => io.observe(el));
-
   /* ---------- count-up ---------- */
+  $$('.stats b, .metric b').forEach((b) => { b.dataset.final = b.textContent.trim(); });
   function countUp(b) {
-    if (!b || b.dataset.done) return;
-    b.dataset.done = '1';
-    const text = b.textContent.trim();
+    if (!b) return;
+    const text = b.dataset.final || b.textContent.trim();
     const m = text.match(/^([^\d]*)(\d[\d,.]*)(.*)$/);
-    if (!m || reduce) return;
+    cancelAnimationFrame(+b.dataset.raf || 0);
+    if (!m || reduce) { b.textContent = text; return; }
     const [, pre, numStr, suf] = m;
     const dec = (numStr.split('.')[1] || '').length;
     const comma = numStr.includes(',');
@@ -117,25 +96,37 @@
       return pre + s + suf;
     };
     b.setAttribute('aria-label', text);
-    const dur = 1500 + Math.min(1000, target > 1000 ? 600 : 0);
+    const dur = target > 1000 ? 1900 : 1400;
     const t0 = performance.now();
     const step = (t) => {
       const p = clamp((t - t0) / dur, 0, 1);
-      const eased = 1 - Math.pow(1 - p, 4);
-      b.textContent = fmt(target * eased);
-      if (p < 1) requestAnimationFrame(step); else b.textContent = text;
+      b.textContent = fmt(target * (1 - Math.pow(1 - p, 4)));
+      if (p < 1) b.dataset.raf = requestAnimationFrame(step); else b.textContent = text;
     };
     b.textContent = fmt(0);
-    requestAnimationFrame(step);
+    b.dataset.raf = requestAnimationFrame(step);
   }
+  const runCounts = (scope) => $$('.metric b', scope).forEach(countUp);
 
-  /* ---------- progress, active section, theme colour ---------- */
+  /* ---------- reveal on scroll ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const t = e.target;
+      t.classList.add('in');
+      if (t.matches('.stats')) $$('b', t).forEach(countUp);
+      if (t.matches('#panels')) setTimeout(() => runCounts($('.panel:not([hidden])')), 350);
+      io.unobserve(t);
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+  $$('.reveal, .script-title, .stats').forEach((el) => io.observe(el));
+
+  /* ---------- progress, active nav, theme colour ---------- */
   const progress = $('#progress i');
-  const dots = $('#dots');
   const sections = $$('[data-theme-color]');
   const navLinks = $$('[data-nav]');
   const ind = $('#navInd');
-  const dotLinks = $$('[data-dot]');
+  const toTop = $('#toTop');
   let activeNav = null, activeSec = null, ticking = false;
 
   function moveInd() {
@@ -143,13 +134,6 @@
     if (!a) { ind.style.width = '0px'; return; }
     ind.style.width = a.offsetWidth + 'px';
     ind.style.left = a.offsetLeft + 'px';
-  }
-  function navKey(sec) {
-    const id = sec.id;
-    if (id === 'top') return 'top';
-    if (id === 'about') return 'about';
-    if (id === 'contact') return 'contact';
-    return 'projects';
   }
   function onScroll() {
     ticking = false;
@@ -161,33 +145,112 @@
     if (cur !== activeSec) {
       activeSec = cur;
       root.style.setProperty('--ac', cur.dataset.themeColor);
-      ind.style.background = cur.dataset.themeColor === '#7cd0ac' ? '#3f9f7b' : (cur.id === 'top' ? '#e93b53' : cur.dataset.themeColor);
-      dotLinks.forEach((d) => d.classList.toggle('on', d.dataset.dot === cur.id));
-      const inCases = /^p\d$/.test(cur.id);
-      dots.classList.toggle('show', inCases);
+      ind.style.background = cur.dataset.themeColor;
     }
-    const k = navKey(cur);
-    if (k !== activeNav) {
-      activeNav = k;
-      navLinks.forEach((a) => a.classList.toggle('on', a.dataset.nav === k));
+    if (cur.id !== activeNav) {
+      activeNav = cur.id;
+      navLinks.forEach((a) => a.classList.toggle('on', a.dataset.nav === cur.id));
       moveInd();
     }
-    toTop && toTop.classList.toggle('on', scrollY > innerHeight);
   }
-  const toTop = $('#toTop');
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  addEventListener('resize', () => { moveInd(); onScroll(); });
+  addEventListener('resize', () => { moveInd(); onScroll(); moveTabInd(); });
   onScroll();
   toTop?.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
-  /* clicking a project card: scroll + little arrive pulse on the case */
-  $$('[data-go]').forEach((a) => a.addEventListener('click', () => {
-    const t = document.getElementById(a.dataset.go);
+  /* ---------- project tabs + gallery ---------- */
+  const tabs = $$('[role="tab"]');
+  const panels = $$('.panel');
+  const tabInd = $('#tabInd');
+  const pgCount = $('#pgCount');
+  let current = 0;
+
+  panels.forEach((p) => {
+    // stagger index for the info column
+    $$('.panel-info > *', p).forEach((el, i) => el.style.setProperty('--i', i));
+    // gallery thumbs when a project has several images
+    const shots = $$('.shot', p);
+    if (shots.length > 1) {
+      const wrap = document.createElement('div');
+      wrap.className = 'thumbs';
+      shots.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'thumb' + (i === 0 ? ' on' : '');
+        b.setAttribute('aria-label', 'Show image ' + (i + 1));
+        const im = document.createElement('img');
+        im.src = s.src; im.alt = ''; im.loading = 'lazy';
+        b.append(im);
+        b.addEventListener('click', () => {
+          $$('.shot', p).forEach((x, k) => x.classList.toggle('on', k === i));
+          $$('.thumb', wrap).forEach((x, k) => x.classList.toggle('on', k === i));
+        });
+        wrap.append(b);
+      });
+      $('.panel-stage', p).append(wrap);
+    }
+  });
+
+  function moveTabInd() {
+    const t = tabs[current];
     if (!t) return;
-    a.classList.add('flash');
-    setTimeout(() => a.classList.remove('flash'), 800);
-    setTimeout(() => { t.classList.remove('arrive'); void t.offsetWidth; t.classList.add('arrive'); }, 650);
-  }));
+    tabInd.style.width = t.offsetWidth + 'px';
+    tabInd.style.left = t.offsetLeft + 'px';
+    tabInd.style.background = t.dataset.color;
+    tabInd.style.color = t.dataset.color;
+  }
+  function setPager() {
+    const prev = tabs[(current + tabs.length - 1) % tabs.length];
+    const next = tabs[(current + 1) % tabs.length];
+    $('#prevName').textContent = prev.textContent.replace(/^\d+/, '');
+    $('#nextName').textContent = next.textContent.replace(/^\d+/, '');
+    pgCount.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(tabs.length).padStart(2, '0');
+  }
+  function activate(i, { focus = false, scroll = false } = {}) {
+    i = (i + tabs.length) % tabs.length;
+    const changed = i !== current;
+    current = i;
+    tabs.forEach((t, k) => {
+      t.setAttribute('aria-selected', k === i);
+      t.tabIndex = k === i ? 0 : -1;
+    });
+    panels.forEach((p, k) => {
+      const on = k === i;
+      p.hidden = !on;
+      if (on && changed) {
+        p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
+        setTimeout(() => p.classList.remove('enter'), 1400);
+        setTimeout(() => runCounts(p), 300);
+        // reset gallery to the first image
+        $$('.shot', p).forEach((x, n) => x.classList.toggle('on', n === 0));
+        $$('.thumb', p).forEach((x, n) => x.classList.toggle('on', n === 0));
+      }
+    });
+    moveTabInd();
+    setPager();
+    const strip = tabs[i].parentElement.closest('.tabs') || tabs[i].parentElement;
+    if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: tabs[i].offsetLeft - (strip.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    if (focus) tabs[i].focus();
+    if (scroll) $('#projects .tabs-wrap').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => activate(i));
+    t.addEventListener('keydown', (e) => {
+      const map = { ArrowRight: 1, ArrowLeft: -1 };
+      if (e.key in map) { e.preventDefault(); activate(current + map[e.key], { focus: true }); }
+      if (e.key === 'Home') { e.preventDefault(); activate(0, { focus: true }); }
+      if (e.key === 'End') { e.preventDefault(); activate(tabs.length - 1, { focus: true }); }
+    });
+  });
+  $('#prevBtn').addEventListener('click', () => activate(current - 1, { scroll: true }));
+  $('#nextBtn').addEventListener('click', () => activate(current + 1, { scroll: true }));
+  // deep link, e.g. /#p3
+  const hashIdx = panels.findIndex((p) => '#' + p.id === location.hash);
+  activate(hashIdx >= 0 ? hashIdx : 0);
+  if (hashIdx >= 0) setTimeout(() => $('#projects').scrollIntoView(), 1500);
+  // fonts / images can shift widths after load
+  addEventListener('load', () => { moveTabInd(); moveInd(); });
+  if (document.fonts?.ready) document.fonts.ready.then(() => { moveTabInd(); moveInd(); });
 
   /* ---------- custom cursor ---------- */
   const dot = $('#cursorDot'), ring = $('#cursorRing');
@@ -202,7 +265,7 @@
     }, { passive: true });
     document.addEventListener('pointerover', (e) => {
       const lab = e.target.closest('[data-cursor]');
-      const link = e.target.closest('a,button,[data-tilt="6"].polaroid');
+      const link = e.target.closest('a,button');
       ring.classList.toggle('label', !!lab);
       ring.classList.toggle('link', !!link && !lab);
       dot.classList.toggle('hide', !!lab);
@@ -214,8 +277,8 @@
     document.addEventListener('mouseenter', () => { dot.style.opacity = ''; ring.style.opacity = ''; });
   }
 
-  /* one shared animation loop: cursor + mouse parallax */
-  const heroItems = $$('.hero-stage > span[data-depth]');
+  /* shared loop: cursor + mouse/scroll parallax */
+  const floaters = $$('.badge[data-depth], .orbit li[data-depth]');
   const blobs = $$('.blob[data-depth], .pink-blob[data-depth]');
   function loop() {
     m.rx = lerp(m.rx, m.x, 0.18); m.ry = lerp(m.ry, m.y, 0.18);
@@ -225,7 +288,7 @@
     }
     if (!reduce) {
       m.sx = lerp(m.sx, m.nx, 0.06); m.sy = lerp(m.sy, m.ny, 0.06);
-      heroItems.forEach((el) => {
+      floaters.forEach((el) => {
         const d = +el.dataset.depth;
         el.style.translate = `${(-m.sx * d * 1.6).toFixed(2)}px ${(-m.sy * d * 1.6).toFixed(2)}px`;
       });
@@ -241,7 +304,7 @@
   }
   requestAnimationFrame(loop);
 
-  /* ---------- 3D tilt + glare ---------- */
+  /* ---------- 3D tilt ---------- */
   if (finePointer && !reduce) {
     $$('[data-tilt]').forEach((el) => {
       const max = +el.dataset.tilt || 6;
@@ -253,32 +316,25 @@
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(() => {
-          el.style.transform = `perspective(900px) rotateX(${((0.5 - y) * max * 2).toFixed(2)}deg) rotateY(${((x - 0.5) * max * 2).toFixed(2)}deg) scale(1.015)${extra}`;
+          el.style.transform = `perspective(900px) rotateX(${((0.5 - y) * max * 2).toFixed(2)}deg) rotateY(${((x - 0.5) * max * 2).toFixed(2)}deg) scale(1.012)${extra}`;
         });
       });
       el.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); el.style.transform = ''; });
     });
   }
-  $$('.glass').forEach((g) => g.addEventListener('pointermove', (e) => {
-    const r = g.getBoundingClientRect();
-    g.style.setProperty('--gx', e.clientX - r.left + 'px');
-    g.style.setProperty('--gy', e.clientY - r.top + 'px');
-  }));
 
   /* ---------- magnetic ---------- */
   if (finePointer && !reduce) {
     $$('[data-magnetic]').forEach((el) => {
-      const pull = el.matches('.notch-btn') ? 0.25 : 0.35;
       let anim;
-      const host = el.matches('.notch-btn') ? el.closest('.pcard') : el;
-      host.addEventListener('pointermove', (e) => {
+      el.addEventListener('pointermove', (e) => {
         const r = el.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) * pull;
-        const dy = (e.clientY - (r.top + r.height / 2)) * pull;
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
         if (anim) { anim.cancel(); anim = null; }
-        el.style.translate = `${clamp(dx, -14, 14)}px ${clamp(dy, -14, 14)}px`;
+        el.style.translate = `${clamp(dx, -12, 12)}px ${clamp(dy, -12, 12)}px`;
       });
-      host.addEventListener('pointerleave', () => {
+      el.addEventListener('pointerleave', () => {
         const from = el.style.translate || '0px 0px';
         anim = el.animate([{ translate: from }, { translate: '0px 0px' }], { duration: 650, easing: 'cubic-bezier(.34,1.56,.64,1)' });
         el.style.translate = '';
@@ -320,25 +376,19 @@
       a.onfinish = () => b.remove();
     }
   }
-
-  /* polaroid: wobble + hearts */
   const pol = $('#polaroid');
   pol?.addEventListener('click', (e) => {
     pol.classList.remove('wobble'); void pol.offsetWidth; pol.classList.add('wobble');
     burst(e.clientX, e.clientY, 14, 130);
   });
   pol?.addEventListener('animationend', (e) => { if (e.animationName === 'wobble') pol.classList.remove('wobble'); });
-  /* software tiles: spin */
-  $$('.tools button').forEach((b) => b.addEventListener('click', (e) => {
+  $$('.tool-btn').forEach((b) => b.addEventListener('click', (e) => {
     b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
     burst(e.clientX, e.clientY, 8, 90);
   }));
-  /* skill pills: tiny pop on click */
   $$('.skill-pills span').forEach((s) => s.addEventListener('click', (e) => burst(e.clientX, e.clientY, 6, 70)));
-  /* thank you */
   $('#thankTitle')?.addEventListener('click', (e) => burst(e.clientX, e.clientY, 34, 260));
-  /* cover: click anywhere on the stage */
-  $('#heroStage')?.addEventListener('click', (e) => burst(e.clientX, e.clientY, 18, 180));
+  $('.badge')?.addEventListener('click', (e) => burst(e.clientX, e.clientY, 12, 110));
 
   /* ---------- copy to clipboard + toast ---------- */
   const toast = $('#toast');
@@ -357,15 +407,4 @@
     showToast(`Copied ${v}`);
     burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 8, 80);
   }));
-
-  /* ---------- keyboard: ←/→ jump between projects ---------- */
-  const caseIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
-  addEventListener('keydown', (e) => {
-    if (e.target.matches('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (!activeSec || !/^p\d$/.test(activeSec.id)) return;
-    const i = caseIds.indexOf(activeSec.id);
-    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
-    if (next === null || next < 0 || next >= caseIds.length) return;
-    document.getElementById(caseIds[next]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-  });
 })();
