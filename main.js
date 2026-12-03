@@ -129,11 +129,13 @@
       const t = e.target;
       t.classList.add('in');
       if (t.matches('.stats')) $$('b', t).forEach(countUp);
-      if (t.matches('#panels')) setTimeout(() => runCounts($('.panel:not([hidden])')), 350);
+      if (t.matches('.pj-card')) setTimeout(() => runCounts(t), 350);
+      if (t.matches('.pm')) setTimeout(() => t.classList.add('set'), 2200);
       io.unobserve(t);
     });
-  }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
-  $$('.reveal, .script-title, .stats').forEach((el) => io.observe(el));
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  $$('.pj-grp').forEach((g) => g.classList.add('armed'));
+  $$('.reveal, .script-title, .stats, .pj-grp .rv').forEach((el) => io.observe(el));
 
   /* ---------- progress, active nav, theme colour ---------- */
   const progress = $('#progress i');
@@ -141,6 +143,7 @@
   const navLinks = $$('[data-nav]');
   const ind = $('#navInd');
   const toTop = $('#toTop');
+  const groups = $$('.pj-grp');
   let activeNav = null, activeSec = null, ticking = false;
 
   function moveInd() {
@@ -161,8 +164,7 @@
       root.style.setProperty('--ac', cur.dataset.themeColor);
       ind.style.background = cur.dataset.themeColor;
     }
-    const vp = $('.panel:not([hidden])');
-    if (vp) { const r = vp.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) vp.style.setProperty('--sy', (r.top + r.height / 2 - innerHeight / 2).toFixed(0)); }
+    if (!reduce) groups.forEach((g) => { const r = g.getBoundingClientRect(); if (r.bottom > -400 && r.top < innerHeight + 400) g.style.setProperty('--sy', (r.top + r.height / 2 - innerHeight / 2).toFixed(0)); });
     if (cur.id !== activeNav) {
       activeNav = cur.id;
       navLinks.forEach((a) => a.classList.toggle('on', a.dataset.nav === cur.id));
@@ -170,103 +172,9 @@
     }
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  addEventListener('resize', () => { moveInd(); onScroll(); moveTabInd(); });
+  addEventListener('resize', () => { moveInd(); onScroll(); });
   onScroll();
   toTop?.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
-
-  /* ---------- project tabs + gallery ---------- */
-  const tabs = $$('#tabs [role="tab"]');
-  const panels = $$('.panel');
-  const tabInd = $('#tabInd');
-  const pgCount = $('#pgCount');
-  let current = 0;
-
-  panels.forEach((p) => {
-    // stagger index for the info column
-    $$('.panel-info > *', p).forEach((el, i) => el.style.setProperty('--i', i));
-    // gallery thumbs when a project has several images
-    const shots = $$('.shot', p);
-    if (shots.length > 1) {
-      const wrap = document.createElement('div');
-      wrap.className = 'thumbs';
-      shots.forEach((s, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'thumb' + (i === 0 ? ' on' : '');
-        b.setAttribute('aria-label', 'Show image ' + (i + 1));
-        const im = document.createElement('img');
-        im.src = s.src; im.alt = ''; im.loading = 'lazy';
-        b.append(im);
-        b.addEventListener('click', () => {
-          $$('.shot', p).forEach((x, k) => x.classList.toggle('on', k === i));
-          $$('.thumb', wrap).forEach((x, k) => x.classList.toggle('on', k === i));
-        });
-        wrap.append(b);
-      });
-      $('.panel-stage', p).append(wrap);
-    }
-  });
-
-  function moveTabInd() {
-    const t = tabs[current];
-    if (!t) return;
-    tabInd.style.width = t.offsetWidth + 'px';
-    tabInd.style.left = t.offsetLeft + 'px';
-    tabInd.style.background = t.dataset.color;
-    tabInd.style.color = t.dataset.color;
-  }
-  function setPager() {
-    const prev = tabs[(current + tabs.length - 1) % tabs.length];
-    const next = tabs[(current + 1) % tabs.length];
-    $('#prevName').textContent = prev.textContent.replace(/^\d+/, '');
-    $('#nextName').textContent = next.textContent.replace(/^\d+/, '');
-    pgCount.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(tabs.length).padStart(2, '0');
-  }
-  function activate(i, { focus = false, scroll = false } = {}) {
-    i = (i + tabs.length) % tabs.length;
-    const changed = i !== current;
-    current = i;
-    tabs.forEach((t, k) => {
-      t.setAttribute('aria-selected', k === i);
-      t.tabIndex = k === i ? 0 : -1;
-    });
-    panels.forEach((p, k) => {
-      const on = k === i;
-      p.hidden = !on;
-      if (on && changed) {
-        p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
-        setTimeout(() => p.classList.remove('enter'), 1400);
-        setTimeout(() => runCounts(p), 300);
-        // reset gallery to the first image
-        $$('.shot', p).forEach((x, n) => x.classList.toggle('on', n === 0));
-        $$('.thumb', p).forEach((x, n) => x.classList.toggle('on', n === 0));
-      }
-    });
-    moveTabInd();
-    setPager();
-    const strip = tabs[i].parentElement.closest('.tabs') || tabs[i].parentElement;
-    if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: tabs[i].offsetLeft - (strip.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-    if (focus) tabs[i].focus();
-    if (scroll) $('#projects .tabs-wrap').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => activate(i));
-    t.addEventListener('keydown', (e) => {
-      const map = { ArrowRight: 1, ArrowLeft: -1 };
-      if (e.key in map) { e.preventDefault(); activate(current + map[e.key], { focus: true }); }
-      if (e.key === 'Home') { e.preventDefault(); activate(0, { focus: true }); }
-      if (e.key === 'End') { e.preventDefault(); activate(tabs.length - 1, { focus: true }); }
-    });
-  });
-  $('#prevBtn').addEventListener('click', () => activate(current - 1, { scroll: true }));
-  $('#nextBtn').addEventListener('click', () => activate(current + 1, { scroll: true }));
-  // deep link, e.g. /#p3
-  const hashIdx = panels.findIndex((p) => '#' + p.id === location.hash);
-  activate(hashIdx >= 0 ? hashIdx : 0);
-  if (hashIdx >= 0) setTimeout(() => $('#projects').scrollIntoView(), 1500);
-  // fonts / images can shift widths after load
-  addEventListener('load', () => { moveTabInd(); moveInd(); });
-  if (document.fonts?.ready) document.fonts.ready.then(() => { moveTabInd(); moveInd(); });
 
   /* ---------- custom cursor ---------- */
   const dot = $('#cursorDot'), ring = $('#cursorRing');
@@ -341,8 +249,7 @@
 
   /* ---------- mockups: tilt, glare, depth parallax, lightbox ---------- */
   (() => {
-    const mks = $$('.mk');
-    mks.forEach((el) => { const g = document.createElement('span'); g.className = 'glare'; g.setAttribute('aria-hidden', 'true'); el.append(g); });
+    const mks = $$('.pm');
     if (finePointer && !reduce) {
       mks.forEach((el) => {
         let raf = 0;
@@ -352,27 +259,35 @@
           const x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
           cancelAnimationFrame(raf);
           raf = requestAnimationFrame(() => {
-            el.style.setProperty('--rx', ((0.5 - y) * 12).toFixed(2) + 'deg');
-            el.style.setProperty('--ry', ((x - 0.5) * 14).toFixed(2) + 'deg');
+            el.style.setProperty('--rx', ((0.5 - y) * 14).toFixed(2) + 'deg');
+            el.style.setProperty('--ry', ((x - 0.5) * 16).toFixed(2) + 'deg');
             el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
             el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
-            el.style.setProperty('--glare', '1');
-            el.style.setProperty('--ix', ((0.5 - x) * 16).toFixed(1));
-            el.style.setProperty('--iy', ((0.5 - y) * 12).toFixed(1));
+            el.style.setProperty('--gl', '1');
           });
         });
         el.addEventListener('pointerleave', () => {
           cancelAnimationFrame(raf);
-          ['--rx', '--ry', '--ix', '--iy'].forEach((k) => el.style.removeProperty(k));
-          el.style.setProperty('--glare', '0');
+          ['--rx', '--ry'].forEach((k) => el.style.removeProperty(k));
+          el.style.setProperty('--gl', '0');
         });
       });
-      $$('.panel-stage').forEach((st) => {
+      // glass cards: soft spotlight that follows the pointer
+      $$('.pj-card').forEach((c) => {
+        c.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = c.getBoundingClientRect();
+          c.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+          c.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+        });
+      });
+      // depth parallax: every mockup drifts by its own depth as the pointer moves over its project
+      $$('.pj-grp').forEach((st) => {
         st.addEventListener('pointermove', (e) => {
           if (e.pointerType !== 'mouse') return;
           const r = st.getBoundingClientRect();
           st.style.setProperty('--nx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-          st.style.setProperty('--ny', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+          st.style.setProperty('--ny', clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1).toFixed(3));
         });
         st.addEventListener('pointerleave', () => { st.style.setProperty('--nx', 0); st.style.setProperty('--ny', 0); });
       });
@@ -384,14 +299,12 @@
       idx = (i + list.length) % list.length;
       const f = list[idx], src = $('img', f);
       img.src = src.currentSrc || src.src;
-      img.alt = src.alt;
+      img.alt = src.alt; frame.classList.add('clear');
       cap.textContent = src.alt + (list.length > 1 ? `  ·  ${idx + 1} / ${list.length}` : '');
-      frame.classList.toggle('light', f.classList.contains('light'));
-      frame.classList.toggle('clear', !!f.closest('.stage-hc'));
       $('#lbPrev').hidden = $('#lbNext').hidden = list.length < 2;
     };
     const open = (f) => {
-      list = $$('.mk', f.closest('.panel'));
+      list = $$('.pm', f.closest('.pj-grp'));
       lastFocus = f;
       show(list.indexOf(f));
       lb.classList.add('open'); document.body.classList.add('lb-open');
