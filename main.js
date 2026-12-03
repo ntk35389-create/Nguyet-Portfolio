@@ -81,7 +81,7 @@
   /* ---------- count-up ---------- */
   $$('.stats b, .metric b').forEach((b) => { b.dataset.final = b.textContent.trim(); });
   function countUp(b) {
-    if (!b) return;
+    if (!b || b.hasAttribute('data-static')) return;
     const text = b.dataset.final || b.textContent.trim();
     const m = text.match(/^([^\d]*)(\d[\d,.]*)(.*)$/);
     cancelAnimationFrame(+b.dataset.raf || 0);
@@ -161,6 +161,8 @@
       root.style.setProperty('--ac', cur.dataset.themeColor);
       ind.style.background = cur.dataset.themeColor;
     }
+    const vp = $('.panel:not([hidden])');
+    if (vp) { const r = vp.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) vp.style.setProperty('--sy', (r.top + r.height / 2 - innerHeight / 2).toFixed(0)); }
     if (cur.id !== activeNav) {
       activeNav = cur.id;
       navLinks.forEach((a) => a.classList.toggle('on', a.dataset.nav === cur.id));
@@ -336,6 +338,81 @@
       el.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); el.style.transform = ''; });
     });
   }
+
+  /* ---------- mockups: tilt, glare, depth parallax, lightbox ---------- */
+  (() => {
+    const mks = $$('.mk');
+    mks.forEach((el) => { const g = document.createElement('span'); g.className = 'glare'; g.setAttribute('aria-hidden', 'true'); el.append(g); });
+    if (finePointer && !reduce) {
+      mks.forEach((el) => {
+        let raf = 0;
+        el.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = el.getBoundingClientRect();
+          const x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            el.style.setProperty('--rx', ((0.5 - y) * 12).toFixed(2) + 'deg');
+            el.style.setProperty('--ry', ((x - 0.5) * 14).toFixed(2) + 'deg');
+            el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+            el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+            el.style.setProperty('--glare', '1');
+            el.style.setProperty('--ix', ((0.5 - x) * 16).toFixed(1));
+            el.style.setProperty('--iy', ((0.5 - y) * 12).toFixed(1));
+          });
+        });
+        el.addEventListener('pointerleave', () => {
+          cancelAnimationFrame(raf);
+          ['--rx', '--ry', '--ix', '--iy'].forEach((k) => el.style.removeProperty(k));
+          el.style.setProperty('--glare', '0');
+        });
+      });
+      $$('.panel-stage').forEach((st) => {
+        st.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = st.getBoundingClientRect();
+          st.style.setProperty('--nx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+          st.style.setProperty('--ny', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+        });
+        st.addEventListener('pointerleave', () => { st.style.setProperty('--nx', 0); st.style.setProperty('--ny', 0); });
+      });
+    }
+
+    const lb = $('#lb'), frame = $('#lbFrame'), img = $('#lbImg'), cap = $('#lbCap');
+    let list = [], idx = 0, lastFocus = null;
+    const show = (i) => {
+      idx = (i + list.length) % list.length;
+      const f = list[idx], src = $('img', f);
+      img.src = src.currentSrc || src.src;
+      img.alt = src.alt;
+      cap.textContent = src.alt + (list.length > 1 ? `  ·  ${idx + 1} / ${list.length}` : '');
+      frame.classList.toggle('light', f.classList.contains('light'));
+      frame.classList.toggle('clear', !!f.closest('.stage-hc'));
+      $('#lbPrev').hidden = $('#lbNext').hidden = list.length < 2;
+    };
+    const open = (f) => {
+      list = $$('.mk', f.closest('.panel'));
+      lastFocus = f;
+      show(list.indexOf(f));
+      lb.classList.add('open'); document.body.classList.add('lb-open');
+      $('#lbClose').focus();
+    };
+    const close = () => { lb.classList.remove('open'); document.body.classList.remove('lb-open'); lastFocus?.focus({ preventScroll: true }); };
+    mks.forEach((f) => {
+      f.addEventListener('click', (e) => { open(f); if (finePointer && !reduce) burst(e.clientX, e.clientY, 10, 100); });
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(f); } });
+    });
+    $('#lbClose').addEventListener('click', close);
+    $('#lbPrev').addEventListener('click', () => show(idx - 1));
+    $('#lbNext').addEventListener('click', () => show(idx + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+    addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    });
+  })();
 
   /* ---------- magnetic ---------- */
   if (finePointer && !reduce) {
