@@ -360,7 +360,7 @@ body.lb-open{overflow:hidden}
    1 design pixel = var(--u). Every block is positioned with the
    coordinates from the design, so the layout scales as one piece.
    ============================================================ */
-.pj{position:relative;overflow-x:clip;padding-top:clamp(40px,4vw,72px);
+.pj{position:relative;overflow:clip;padding-top:clamp(40px,4vw,72px);
   background:linear-gradient(180deg,#fdf1f3 0,#fce8ec 8%,#f9e9eb 12%,#fbf3f3 14.5%,#f7f2f1 20%,#fbf9f9 27%,#fcfcfc 31%,#fcfcfc 41%,#f6f6f6 46%,#f6f6f5 56%,#f1f8f5 61%,#e9f5ef 68%,#e8f4ee 73%,#f4f4f1 77.5%,#f8ecec 80%,#fbeaec 86%,#fbf1f2 93%,#fcfcfc 100%)}
 .pj-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pj-stage{--u:calc(100cqw / 1920);--us:var(--u);container-type:inline-size;position:relative;width:var(--wrap);margin:0 auto;aspect-ratio:1920/14048}
