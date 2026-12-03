@@ -363,8 +363,7 @@ body.lb-open{overflow:hidden}
 .pj{position:relative;overflow-x:clip;padding-top:clamp(40px,4vw,72px);
   background:linear-gradient(180deg,#fdf1f3 0,#fce8ec 8%,#f9e9eb 12%,#fbf3f3 14.5%,#f7f2f1 20%,#fbf9f9 27%,#fcfcfc 31%,#fcfcfc 41%,#f6f6f6 46%,#f6f6f5 56%,#f1f8f5 61%,#e9f5ef 68%,#e8f4ee 73%,#f4f4f1 77.5%,#f8ecec 80%,#fbeaec 86%,#fbf1f2 93%,#fcfcfc 100%)}
 .pj-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.pj-stage{--u:calc(100cqw / 1920);--us:var(--u);container-type:inline-size;position:relative;width:var(--wrap);margin:0 auto;aspect-ratio:1920/14048;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2.2%,#000 97.8%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 2.2%,#000 97.8%,transparent 100%)}
+.pj-stage{--u:calc(100cqw / 1920);--us:var(--u);container-type:inline-size;position:relative;width:var(--wrap);margin:0 auto;aspect-ratio:1920/14048}
 .pj-grp{position:absolute;left:0;width:100%;top:calc(var(--y0) * var(--u));height:calc(var(--h) * var(--u));pointer-events:none;
   --ac:#e93b53;--chip-bg:rgba(233,59,83,.12);--chip-b:#e93b53;--sh:233,59,83;--num:#e93b53;--nbig:44}
 .pj-grp>*{pointer-events:auto}
@@ -488,7 +487,7 @@ body.lb-open{overflow:hidden}
 /* ---------- smaller screens: stack everything ---------- */
 @media (max-width:1100px){
   .pj{background:linear-gradient(180deg,#fdf1f3 0,#fbeaec 14%,#fbf3f3 22%,#fbf9f9 34%,#f6f6f5 52%,#e9f5ef 68%,#e8f4ee 74%,#f8ecec 82%,#fbf1f2 100%)}
-  .pj-stage{--u:.66px;--us:.66px;container-type:normal;aspect-ratio:auto;width:auto;-webkit-mask-image:none;mask-image:none}
+  .pj-stage{--u:.66px;--us:.66px;container-type:normal;aspect-ratio:auto;width:auto}
   .pj-grp{position:relative;top:auto;height:auto;display:flex;flex-direction:column;gap:18px;padding:54px var(--gut) 34px;max-width:760px;margin:0 auto;pointer-events:auto}
   .a,.pj-card,.pj-card.r,.pj-sw,.pj-title{position:relative;left:auto;top:auto;width:auto;height:auto}
   .pj-title{font-size:0;white-space:normal;line-height:0;margin-bottom:-2px}
