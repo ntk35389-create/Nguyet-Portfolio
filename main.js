@@ -20,8 +20,10 @@
     if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > 200); lastY = y; }
     let bg = bands[0].bg;
     bands.forEach((b) => { if (b.el.getBoundingClientRect().top <= 30) bg = b.bg; });
-    nav.style.setProperty('--band', bg);
-    nav.classList.toggle('dark', bg === '#d9213f');
+    nav.classList.toggle('cloth', bg === 'cloth');
+    nav.classList.toggle('top', y < 20);
+    if (bg !== 'cloth') nav.style.setProperty('--band', bg);
+    nav.classList.toggle('dark', bg === '#c91c39');
     let cur = '';
     spots.forEach((s) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) cur = s.id; });
     $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === cur));
@@ -39,7 +41,7 @@
   let top = 20;
   $$('[data-drag]').forEach((el) => {
     const throws = el.hasAttribute('data-throw');
-    let x = 0, y = 0, vx = 0, vy = 0, last = null, raf = 0, box = null;
+    let x = 0, y = 0, travel = 0, vx = 0, vy = 0, last = null, raf = 0, box = null;
     const put = () => { el.style.setProperty('--dx', x + 'px'); el.style.setProperty('--dy', y + 'px'); };
     const measure = () => {
       const p = el.offsetParent.getBoundingClientRect();
@@ -55,14 +57,14 @@
     el.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       cancelAnimationFrame(raf); el.setPointerCapture(e.pointerId);
-      last = { x: e.clientX, y: e.clientY, t: e.timeStamp }; vx = vy = 0;
+      last = { x: e.clientX, y: e.clientY, t: e.timeStamp }; vx = vy = travel = 0;
       if (throws) measure();
       el.classList.add('held'); el.style.zIndex = ++top;
     });
     el.addEventListener('pointermove', (e) => {
       if (!last) return;
       const dx = e.clientX - last.x, dy = e.clientY - last.y, dt = Math.max(8, e.timeStamp - last.t) / 16;
-      x += dx; y += dy;
+      x += dx; y += dy; travel += Math.hypot(dx, dy);
       vx = vx * 0.4 + (dx / dt) * 0.6; vy = vy * 0.4 + (dy / dt) * 0.6;
       last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
       put();
@@ -73,6 +75,8 @@
       last = null; el.classList.remove('held');
       if (throws && !reduce && !still) glide();
     };
+    // a drag is not a click: only follow the link when the thing was not moved
+    el.addEventListener('click', (e) => { if (travel > 6) e.preventDefault(); });
     el.addEventListener('pointerup', drop);
     el.addEventListener('pointercancel', drop);
   });
@@ -91,17 +95,6 @@
       pol.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 14).toFixed(1) + 'deg');
     });
     pol.addEventListener('pointerleave', () => { pol.style.removeProperty('--rx'); pol.style.removeProperty('--ry'); });
-  }
-
-  /* ---------- experience: the work itself follows the pointer ---------- */
-  if (mouse && !reduce) {
-    const peek = $('#peek');
-    $$('.job').forEach((j) => {
-      const head = $('h4', j);
-      head.addEventListener('pointerenter', () => { peek.src = j.dataset.peek; peek.classList.add('on'); });
-      head.addEventListener('pointermove', (e) => { peek.style.translate = `${e.clientX + 24}px ${clamp(e.clientY - 150, 70, innerHeight - 370)}px`; });
-      head.addEventListener('pointerleave', () => peek.classList.remove('on'));
-    });
   }
 
   /* ---------- vouchers: click to tear one off, a fresh one is printed ---------- */
